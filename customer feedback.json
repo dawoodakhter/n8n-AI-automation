@@ -1,0 +1,654 @@
+{
+  "name": "customer feedback",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Feedback form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "placeholder": "enter your name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "enter email addess"
+            },
+            {
+              "fieldLabel": "phone number",
+              "fieldType": "number",
+              "placeholder": "enter your ph number"
+            },
+            {
+              "fieldLabel": "Feedback",
+              "placeholder": "write"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -64,
+        -176
+      ],
+      "id": "88995c05-f6da-49dd-92ea-3d1aa99b8e17",
+      "name": "On form submission",
+      "webhookId": "b5afc6a9-4716-4941-a898-e25ac9acef2a"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=your role is to determine if the feedback filled by a customer is about complaint or compliment or a feature addition request\nThe feedback is: {{ $json.Feedback }}\nyour response sould be only one from the below\ncomplaint\ncompliment\nfeature addition request ",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        160,
+        -52
+      ],
+      "id": "ec797b7a-f3c8-449a-9259-8fe720d5b86c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        232,
+        172
+      ],
+      "id": "e487c67a-6ef1-46d8-9c59-789fca59a9bd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Zq5HcsVunQdvLgyq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        512,
+        -176
+      ],
+      "id": "358ed942-d97c-462f-94de-765e9b6b713a",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('AI Agent').item.json.output }}",
+                    "rightValue": "complaint",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a9e6bf74-edb0-40bb-9f86-b6a73f7861a5"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cdce6090-e026-425a-ab82-6ddf58ebdd0d",
+                    "leftValue": "={{ $('AI Agent').item.json.output }}",
+                    "rightValue": "compliment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ae181ed5-a8f3-4b06-a380-95efdd1e1921",
+                    "leftValue": "={{ $('AI Agent').item.json.output }}",
+                    "rightValue": "feature addition request",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        736,
+        -192
+      ],
+      "id": "d1ce051f-cc10-4b95-b343-d955fa3a0420",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appn22ohZfzJPy4JT",
+          "mode": "list",
+          "cachedResultName": "customer feedback",
+          "cachedResultUrl": "https://airtable.com/appn22ohZfzJPy4JT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblXFhymB2AbEVF3A",
+          "mode": "list",
+          "cachedResultName": "complaint",
+          "cachedResultUrl": "https://airtable.com/appn22ohZfzJPy4JT/tblXFhymB2AbEVF3A"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full name": "={{ $json['Full name'] }}",
+            "Email": "={{ $json.Email }}",
+            "phone number": "={{ $json['phone number'] }}",
+            "feedback": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full name",
+              "displayName": "Full name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone number",
+              "displayName": "phone number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "feedback",
+              "displayName": "feedback",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -368
+      ],
+      "id": "709abbbc-1481-4c6b-993c-7b685762dabb",
+      "name": "complaint",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Mrhnj3kuTzUTq394",
+          "name": "Airtable Personal Access Token account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appn22ohZfzJPy4JT",
+          "mode": "list",
+          "cachedResultName": "customer feedback",
+          "cachedResultUrl": "https://airtable.com/appn22ohZfzJPy4JT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblxzmlmJzGlve3i3",
+          "mode": "list",
+          "cachedResultName": "compliment",
+          "cachedResultUrl": "https://airtable.com/appn22ohZfzJPy4JT/tblxzmlmJzGlve3i3"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone number": "={{ $json['phone number'] }}",
+            "feedback": "={{ $json.Feedback }}",
+            "full name": "={{ $json['Full name'] }}",
+            "email": "={{ $json.Email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "full name",
+              "displayName": "full name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone number",
+              "displayName": "phone number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "feedback",
+              "displayName": "feedback",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -176
+      ],
+      "id": "f3ceb9fb-d7c5-4c7f-99e5-4659390e554a",
+      "name": "Compliment",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Mrhnj3kuTzUTq394",
+          "name": "Airtable Personal Access Token account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appn22ohZfzJPy4JT",
+          "mode": "list",
+          "cachedResultName": "customer feedback",
+          "cachedResultUrl": "https://airtable.com/appn22ohZfzJPy4JT"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloinJ10fQIwYHCG",
+          "mode": "list",
+          "cachedResultName": "feature addition request",
+          "cachedResultUrl": "https://airtable.com/appn22ohZfzJPy4JT/tbloinJ10fQIwYHCG"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone number": "={{ $json['phone number'] }}",
+            "feedback": "={{ $json.Feedback }}",
+            "full name": "={{ $json['Full name'] }}",
+            "email": "={{ $json.Email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "full name",
+              "displayName": "full name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone number",
+              "displayName": "phone number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "feedback",
+              "displayName": "feedback",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        16
+      ],
+      "id": "c9ee7867-5c59-47f8-8214-eacc4689c278",
+      "name": "feature addition request",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Mrhnj3kuTzUTq394",
+          "name": "Airtable Personal Access Token account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B8C9HQYJX",
+          "mode": "list",
+          "cachedResultName": "complaint"
+        },
+        "text": "={{ $('Switch').item.json['Full name'] }}\n\n{{ $('Switch').item.json.Email }}\n\n{{ $('Switch').item.json.Feedback }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1184,
+        -368
+      ],
+      "id": "0c30ce60-ebd4-42b4-b0ca-a2469ab8274d",
+      "name": "Send a message",
+      "webhookId": "da3c2da8-8988-4cbf-ae8c-fbccca019281",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "mLm8LbOLnxSyhkld",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B8JQ19FEW",
+          "mode": "list",
+          "cachedResultName": "feature-request"
+        },
+        "text": "={{ $('Switch').item.json['Full name'] }}\n\n{{ $('Switch').item.json.Email }}\n\n{{ $('Switch').item.json.Feedback }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1184,
+        16
+      ],
+      "id": "e57b4616-7861-4d28-8ccd-e2ac31c6fa64",
+      "name": "Send a message1",
+      "webhookId": "5013ae34-d8f2-4f03-b9b7-9aee47c25c79",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "mLm8LbOLnxSyhkld",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Merge').item.json.Email }}",
+        "subject": "hey we have taken your complaint in notice",
+        "emailType": "text",
+        "message": "=Hey {{ $('Merge').item.json['Full name'] }}\nwe have already taken your complaint into our notice and our team is working onto it and we shall get back to you on what the exact update is.\nThankyou for bringin this into our notice we really value our customers so your feedback and complaints matter alot.\nwe will update you ASAP.\nThank you!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        -368
+      ],
+      "id": "deaa090e-dc9c-42ad-a2a2-aa73019fc15c",
+      "name": "Send a message2",
+      "webhookId": "cca98294-3c38-4685-a067-47a5140a97a7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lNEtUFfMprisCJqx",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "complaint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compliment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "feature addition request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "complaint": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "feature addition request": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1b4ed6e8-201c-46db-9340-1ec2041b0d85",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b8c025a60138bf0e7b1bfd2a43427ab787c84bae6fe0c17c1ede0d9959fe94df"
+  },
+  "id": "5Clh7d48ajHze8c7",
+  "tags": []
+}

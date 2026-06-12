@@ -1,0 +1,15 @@
+Smart Customer Feedback Classifier & Response Workflow
+Built an end-to-end automated customer feedback management system using n8n and AI that eliminates manual feedback handling entirely.
+ How it works:
+When a customer submits a form, the workflow automatically:
+
+Uses an AI Agent (Google Gemini) to classify the feedback as a Complaint, Compliment, or Feature Request
+Logs each category into a dedicated Airtable base for organized record-keeping
+Sends an instant notification to the relevant Slack channel for the team
+Automatically emails the customer acknowledging their feedback — ensuring no one is left without a response
+Tools and Technologies:
+n8n
+google Gemini AI
+Airtable
+Slack
+Email automation
